@@ -1,5 +1,9 @@
 import os
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 
 DB_CONFIG = {
     "host": os.getenv("DB_HOST", "localhost"),
@@ -11,9 +15,9 @@ DB_CONFIG = {
 }
 
 LLM_CONFIG = {
-    "api_key": os.getenv("OPENAI_API_KEY"),
-    "base_url": os.getenv("OPENAI_BASE_URL"),
-     "model": os.getenv("LLM_MODEL"),
-     "temperature": 0.1,
-     "max_tokens": 1000
+    "api_key": os.getenv("API_KEY"),
+    "base_url": os.getenv("BASE_URL"),
+    "model": os.getenv("LLM_MODEL"),
+    "temperature": 0.1,
+    "max_tokens": int(os.getenv("LLM_MAX_TOKENS", 1000))
 }
