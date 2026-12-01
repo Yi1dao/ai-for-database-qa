@@ -1,6 +1,6 @@
 import sys
 
-from queryparser import QueryParser
+from query_parser import QueryParser
 from prompt_builder import build_prompt
 from llm_client import LLMClient
 from database import DatabaseClient
