@@ -110,21 +110,19 @@ _indicator_knowledge = IndicatorKnowledge()
 
 # ==================== Prompt 构造函数 ====================
 def build_prompt(
-    user_question: str,
     use_few_shot: bool = True,
     use_rules: bool = False,
     use_guards: bool = False,
-    use_indicators: bool = True
+    indicator_knowledge: str = ""
 ) -> ChatPromptTemplate:
     """
     构造发送给 LLM 的 Prompt
 
     Args:
-        user_question: 用户输入的问题 用于指标知识提取
         use_few_shot: 是否使用 Few-shot 示例
         use_rules: 是否注入业务规则层
         use_guards: 是否注入错误防护层
-        use_indicators: 是否注入指标知识
+        indicator_knowledge: 指标知识字符串
 
     Returns:
         (system_message, user_message)
@@ -145,11 +143,10 @@ def build_prompt(
         system_msg += f"""
 {RULES}
 """
-    if use_indicators:
-        knowledge_block =_indicator_knowledge.build_knowledge_block(user_question)
-    if knowledge_block:
+    if indicator_knowledge:
         system_msg += f"""
-    {knowledge_block}
+【指标知识】
+    {indicator_knowledge}
     """
 
     if use_few_shot:
@@ -183,7 +180,7 @@ def build_prompt(
 
     prompt = ChatPromptTemplate.from_messages([
         ("system", system_msg),
-        ("human", user_question),
+        ("human", "{user_question}"),
     ])
 
 

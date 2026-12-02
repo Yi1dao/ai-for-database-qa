@@ -27,25 +27,25 @@ class LLMClient:
         self.temperature = LLM_CONFIG["temperature"]
         self.max_tokens = LLM_CONFIG["max_tokens"]
 
-    def generate_sql(self, prompt: ChatPromptTemplate) -> str:
+    def generate_sql(self, prompt: ChatPromptTemplate, user_question: str) -> str:
         """
         调用 LLM 生成 SQL
 
         Args:
             prompt: 构造好的 Prompt 模板
-            user_input: 完整的用户输入
+            user_question: 用户输入的问题
 
         Returns:
             提取后的纯 SQL 字符串
         """
         chain = prompt | self.client | StrOutputParser()
-        result = chain.invoke(input={})
+        result = chain.invoke(input={"user_question": user_question})
 
         # 提取 SQL：去除 markdown 代码块标记
         sql = re.sub(r"```sql|```", "", result).strip()
         return sql
 
 if __name__ == "__main__":
-    prompt = prompt_builder.build_prompt("欧洲市场最近三个月的销售数量是多少", use_rules=True, use_guards=True)
-    result = LLMClient().generate_sql(prompt)
+    prompt = prompt_builder.build_prompt(use_rules=True, use_guards=True)
+    result = LLMClient().generate_sql(prompt, "欧洲市场最近三个月的销售数量是多少")
     print(result)
