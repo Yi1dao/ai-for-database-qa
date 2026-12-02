@@ -9,9 +9,9 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 
-
+import prompt_builder
 from config import LLM_CONFIG
-from prompt_builder import build_prompt
+
 
 
 
@@ -27,7 +27,7 @@ class LLMClient:
         self.temperature = LLM_CONFIG["temperature"]
         self.max_tokens = LLM_CONFIG["max_tokens"]
 
-    def generate_sql(self, prompt: ChatPromptTemplate, user_input: str) -> str:
+    def generate_sql(self, prompt: ChatPromptTemplate) -> str:
         """
         调用 LLM 生成 SQL
 
@@ -39,12 +39,13 @@ class LLMClient:
             提取后的纯 SQL 字符串
         """
         chain = prompt | self.client | StrOutputParser()
-        result = chain.invoke(input={"user_question": user_input})
+        result = chain.invoke(input={})
 
         # 提取 SQL：去除 markdown 代码块标记
         sql = re.sub(r"```sql|```", "", result).strip()
         return sql
 
 if __name__ == "__main__":
-    a = LLMClient().generate_sql("欧洲市场最近三个月的销售数量是多少")
-    print(a)
+    prompt = prompt_builder.build_prompt("欧洲市场最近三个月的销售数量是多少", use_rules=True, use_guards=True)
+    result = LLMClient().generate_sql(prompt)
+    print(result)

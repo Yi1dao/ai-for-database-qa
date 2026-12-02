@@ -7,6 +7,9 @@ Schema 和示例在此集中维护，便于后续课程中动态扩展。
 """
 from langchain_core.prompts import ChatPromptTemplate
 
+import indicator_knowledge
+from indicator_knowledge import IndicatorKnowledge
+
 # ==================== Schema 定义 ====================
 SCHEMA = """
 表：dim_customers（客户维度表）
@@ -103,21 +106,25 @@ ERROR_GUARDS = """
 - 聚合维度：GROUP BY 字段必须与 SELECT 中的非聚合字段完全一致
 """
 
+_indicator_knowledge = IndicatorKnowledge()
 
 # ==================== Prompt 构造函数 ====================
 def build_prompt(
+    user_question: str,
     use_few_shot: bool = True,
     use_rules: bool = False,
     use_guards: bool = False,
+    use_indicators: bool = True
 ) -> ChatPromptTemplate:
     """
     构造发送给 LLM 的 Prompt
 
     Args:
-        user_question: 用户的自然语言问题
+        user_question: 用户输入的问题 用于指标知识提取
         use_few_shot: 是否使用 Few-shot 示例
         use_rules: 是否注入业务规则层
         use_guards: 是否注入错误防护层
+        use_indicators: 是否注入指标知识
 
     Returns:
         (system_message, user_message)
@@ -138,6 +145,12 @@ def build_prompt(
         system_msg += f"""
 {RULES}
 """
+    if use_indicators:
+        knowledge_block =_indicator_knowledge.build_knowledge_block(user_question)
+    if knowledge_block:
+        system_msg += f"""
+    {knowledge_block}
+    """
 
     if use_few_shot:
         system_msg += f"""
@@ -170,7 +183,7 @@ def build_prompt(
 
     prompt = ChatPromptTemplate.from_messages([
         ("system", system_msg),
-        ("human", "{user_question}"),
+        ("human", user_question),
     ])
 
 

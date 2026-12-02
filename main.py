@@ -24,10 +24,10 @@ class ChatBISystem:
             return {"success": False, "error": "输入问题为空"}
 
         # 2. 构造 Prompt
-        prompt = build_prompt(use_few_shot)
+        prompt = build_prompt(user_question, use_few_shot)
 
         # 3. 生成 SQL
-        sql = self.llm.generate_sql(prompt, user_question)
+        sql = self.llm.generate_sql(prompt)
 
         # 4. 执行 SQL
         try:
