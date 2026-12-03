@@ -31,6 +31,10 @@ app = FastAPI(
         "企业级 ChatBI MVP 的服务化接口，提供同步查询、健康检查与"
         "统一异常处理。"
     ),
+    openapi_tags=[
+         {"name": "查询", "description": "自然语言转 SQL 查询接口"},
+         {"name": "系统", "description": "系统运维与监控接口"},
+     ],
 )
 
 system = ChatBISystem()
@@ -138,7 +142,7 @@ def read_root() -> dict[str, str]:
     }
 
 
-@app.get("/health", response_model=HealthResponse)
+@app.get("/health", response_model=HealthResponse,tags=["系统"])
 def health_check() -> HealthResponse:
     """检查 API 服务和数据库连通性"""
     return HealthResponse(
@@ -148,7 +152,8 @@ def health_check() -> HealthResponse:
 
 
 @app.post(
-    "/api/v1/query",
+    "/api/v1/query", tags=["查询"],
+    summary="同步查询（一次性返回完整结果）",
     response_model=QuerySuccessResponse,
     responses={
         400: {"model": ErrorResponse, "description": "输入问题不合法"},
@@ -195,7 +200,7 @@ def query_chatbi(payload: QueryRequest) -> QuerySuccessResponse:
         formatted=result["formatted"],
         metadata=metadata,
     )
-@app.post("/api/v1/query/stream")
+@app.post("/api/v1/query/stream", tags=["查询"], summary="SSE 流式查询（逐步推送）")
 async def query_chatbi_stream(payload: QueryRequest) -> StreamingResponse:
     def event_generator():
         for event_str in system.run_stream(

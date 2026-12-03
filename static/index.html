@@ -21,9 +21,9 @@
         }
 
         .chat-app {
-            max-width: 1000px;
+            max-width: 1080px;
             width: 100%;
-            height: 90vh;
+            height: 92vh;
             background: white;
             border-radius: 28px;
             box-shadow: 0 20px 35px -8px rgba(0, 0, 0, 0.15), 0 10px 20px -6px rgba(0, 0, 0, 0.05);
@@ -41,6 +41,7 @@
             align-items: center;
             gap: 10px;
             background: #ffffff;
+            flex-shrink: 0;
         }
 
         .chat-header .dot {
@@ -68,75 +69,74 @@
             font-weight: 500;
         }
 
-        /* 对话区域 */
-        .messages {
+        /* 对话区域 (卡片列表) */
+        .chat-area {
             flex: 1;
             overflow-y: auto;
             padding: 24px 24px 8px 24px;
             display: flex;
             flex-direction: column;
-            gap: 24px;
+            gap: 20px;
             background: #fbfdff;
         }
 
-        .message {
+        /* 卡片设计 */
+        .chat-card {
+            background: #ffffff;
+            border: 1px solid #e3e9f0;
+            border-radius: 20px;
+            padding: 18px 20px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
             display: flex;
-            gap: 12px;
-            max-width: 100%;
+            flex-direction: column;
+            gap: 14px;
+            transition: box-shadow 0.2s;
         }
 
-        .message.user {
-            flex-direction: row-reverse;
+        .chat-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
         }
 
-        .avatar {
-            width: 38px;
-            height: 38px;
+        /* 问题行 */
+        .question-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .q-icon {
+            background: #2d7aff;
+            color: white;
+            width: 28px;
+            height: 28px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.1rem;
-            flex-shrink: 0;
+            font-size: 0.85rem;
             font-weight: 600;
+            flex-shrink: 0;
+            margin-top: 2px;
         }
 
-        .avatar.user {
-            background: #2d7aff;
-            color: white;
-        }
-
-        .avatar.bot {
-            background: #eef2f6;
-            color: #1a2634;
-        }
-
-        .bubble {
-            padding: 12px 18px;
-            border-radius: 20px;
-            font-size: 0.95rem;
-            line-height: 1.55;
+        .q-text {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #0b1c2e;
+            line-height: 1.5;
             word-break: break-word;
-            max-width: 85%;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+            flex: 1;
         }
 
-        .message.user .bubble {
-            background: #2d7aff;
-            color: white;
-            border-top-right-radius: 6px;
+        .q-time {
+            font-size: 0.7rem;
+            color: #8ba0b8;
+            white-space: nowrap;
+            margin-top: 4px;
         }
 
-        .message.bot .bubble {
-            background: #ffffff;
-            border: 1px solid #e3e9f0;
-            border-top-left-radius: 6px;
-            color: #141e2b;
-        }
-
-        /* 内嵌 SQL 展示框 */
+        /* SQL 区域 */
         .sql-block {
-            margin-top: 12px;
             background: #0d1b2a;
             border-radius: 14px;
             padding: 14px 16px;
@@ -155,7 +155,7 @@
             gap: 6px;
         }
 
-        .sql-block pre {
+        .sql-box {
             margin: 0;
             font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
             font-size: 0.85rem;
@@ -165,23 +165,46 @@
             line-height: 1.5;
         }
 
-        .sql-box {
-            font-family: 'SF Mono', 'Fira Code', monospace;
-            font-size: 0.85rem;
-            background: #0b1622;
-            padding: 12px 16px;
-            border-radius: 12px;
-            color: #b7d9ff;
-            white-space: pre-wrap;
-            word-break: break-word;
-            border-left: 3px solid #2d7aff;
-            margin-top: 4px;
-            overflow-x: auto;
+        /* SQL 工具栏 (耗时 + 复制按钮) */
+        .sql-toolbar {
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #1f3348;
         }
 
-        /* 结果表格区域 */
+        .duration-span {
+            font-size: 0.75rem;
+            color: #8ba0b8;
+        }
+
+        .copy-btn {
+            background: #1e3a5f;
+            color: #b7d9ff;
+            border: 1px solid #2d4f77;
+            border-radius: 8px;
+            padding: 4px 14px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: #2a4b73;
+            color: white;
+        }
+
+        .copy-btn.copied {
+            background: #10b981;
+            border-color: #10b981;
+            color: white;
+        }
+
+        /* 结果区域 */
         .result-container {
-            margin-top: 14px;
+            margin-top: 4px;
         }
 
         .result-container h4 {
@@ -228,9 +251,19 @@
             border-bottom: none;
         }
 
+        /* 耗时状态行 */
+        .status-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.75rem;
+            color: #6f8aa8;
+            flex-wrap: wrap;
+            min-height: 24px;
+        }
+
         /* 错误样式 */
         .error-box {
-            margin-top: 12px;
             background: #fef1f1;
             border-left: 4px solid #e34f4f;
             padding: 12px 16px;
@@ -239,11 +272,28 @@
             font-size: 0.9rem;
         }
 
+        /* 空结果友好提示 */
+        .empty-result {
+            text-align: center;
+            padding: 28px 16px;
+            color: #8ba0b8;
+            background: #f8fafd;
+            border-radius: 14px;
+            border: 1px dashed #dfe7ef;
+        }
+
+        .empty-result .icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+
         /* 输入区域 */
         .input-area {
             border-top: 1px solid #e9edf2;
             background: white;
             padding: 18px 24px 22px;
+            flex-shrink: 0;
         }
 
         .input-wrapper {
@@ -301,58 +351,21 @@
             cursor: not-allowed;
         }
 
-        /* 加载小点 */
-        .loading-dots::after {
-            content: '...';
-            animation: dots 1.4s steps(4, end) infinite;
-            display: inline-block;
-            width: 18px;
-            text-align: left;
-        }
-
-        @keyframes dots {
-            0%,
-            20% {
-                content: '';
-            }
-            40% {
-                content: '.';
-            }
-            60% {
-                content: '..';
-            }
-            80%,
-            100% {
-                content: '...';
-            }
-        }
-
-        .status-indicator {
-            font-size: 0.75rem;
-            color: #6f8aa8;
-            margin-top: 6px;
-            padding-left: 12px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            min-height: 18px;
-        }
-
         /* 滚动条美化 */
-        .messages::-webkit-scrollbar {
+        .chat-area::-webkit-scrollbar {
             width: 6px;
         }
 
-        .messages::-webkit-scrollbar-track {
+        .chat-area::-webkit-scrollbar-track {
             background: transparent;
         }
 
-        .messages::-webkit-scrollbar-thumb {
+        .chat-area::-webkit-scrollbar-thumb {
             background: #ccdae8;
             border-radius: 20px;
         }
 
-        .messages::-webkit-scrollbar-thumb:hover {
+        .chat-area::-webkit-scrollbar-thumb:hover {
             background: #a0b8d0;
         }
     </style>
@@ -367,13 +380,18 @@
             <div class="badge">SSE 流式响应</div>
         </div>
 
-        <!-- 对话消息区 -->
-        <div class="messages" id="messagesContainer">
-            <!-- 欢迎消息 (静态) -->
-            <div class="message bot">
-                <div class="avatar bot">🤖</div>
-                <div class="bubble">
-                    你好！我可以帮你查询数据。输入自然语言问题，我会生成 SQL 并流式返回结果。
+        <!-- 对话卡片列表区 -->
+        <div class="chat-area" id="chatArea">
+            <!-- 示例欢迎卡片 (静态) -->
+            <div class="chat-card">
+                <div class="question-row">
+                    <div class="q-icon">Q</div>
+                    <div class="q-text">你好，我可以帮你查询数据</div>
+                    <div class="q-time">刚刚</div>
+                </div>
+                <div class="sql-block">
+                    <div class="sql-label"><span>SQL</span></div>
+                    <pre class="sql-box">-- 输入自然语言问题，我会生成 SQL 并流式返回结果</pre>
                 </div>
             </div>
         </div>
@@ -387,115 +405,190 @@
                     <span style="font-size:1.1rem;">↑</span>
                 </button>
             </div>
-            <div class="status-indicator" id="statusIndicator"></div>
+            <div id="globalStatus" style="font-size:0.75rem; color:#6f8aa8; margin-top:6px; padding-left:12px; min-height:18px;"></div>
         </div>
     </div>
 
     <script>
         (function() {
             // ---------- DOM 元素 ----------
-            const messagesContainer = document.getElementById('messagesContainer');
+            const chatArea = document.getElementById('chatArea');
             const questionInput = document.getElementById('questionInput');
             const sendBtn = document.getElementById('sendBtn');
-            const statusIndicator = document.getElementById('statusIndicator');
+            const globalStatus = document.getElementById('globalStatus');
 
             // ---------- 状态 ----------
-            let isStreaming = false;       // 防止同时多个请求
-            let currentQuestion = '';
-
-            // 当前 AI 消息的 DOM 引用 (用于流式更新)
-            let currentBubble = null;       // 气泡容器 .bubble
-            let currentSqlBox = null;       // 显示 SQL 的 <pre>/<div> 元素
-            let currentResultContainer = null; // 存放表格/错误的容器 (位于气泡内部)
-
-            // 当前流式数据
-            let fullSql = '';
+            let isStreaming = false;
 
             // ---------- 工具函数 ----------
             function scrollToBottom() {
-                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                chatArea.scrollTop = chatArea.scrollHeight;
             }
 
-            // 禁用/启用输入
             function setInputEnabled(enabled) {
                 questionInput.disabled = !enabled;
                 sendBtn.disabled = !enabled;
-                if (enabled) {
-                    questionInput.focus();
+                if (enabled) questionInput.focus();
+            }
+
+            function setGlobalStatus(text, isError = false) {
+                globalStatus.textContent = text || '';
+                globalStatus.style.color = isError ? '#e34f4f' : '#6f8aa8';
+            }
+
+            // 格式化耗时：毫秒 -> 人类可读
+            function formatTime(ms) {
+                if (ms < 1000) return `${Math.round(ms)}ms`;
+                return `${(ms / 1000).toFixed(1)}s`;
+            }
+
+            // 转义 HTML
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            // ---------- 创建对话卡片 (每次查询生成一个卡片) ----------
+            function createCard(question) {
+                const card = document.createElement('div');
+                card.className = 'chat-card';
+
+                // 问题行
+                const questionRow = document.createElement('div');
+                questionRow.className = 'question-row';
+                questionRow.innerHTML = `
+                    <div class="q-icon">Q</div>
+                    <div class="q-text">${escapeHtml(question)}</div>
+                    <div class="q-time">${new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}</div>
+                `;
+                card.appendChild(questionRow);
+
+                // SQL 区域
+                const sqlBlock = document.createElement('div');
+                sqlBlock.className = 'sql-block';
+                sqlBlock.innerHTML = `
+                    <div class="sql-label"><span>SQL</span></div>
+                    <pre class="sql-box" id="sqlBox-${Date.now()}"></pre>
+                `;
+                card.appendChild(sqlBlock);
+
+                // SQL 工具栏 (默认隐藏，sql_done 后显示)
+                const sqlToolbar = document.createElement('div');
+                sqlToolbar.className = 'sql-toolbar';
+                sqlToolbar.style.display = 'none';
+
+                const durationSpan = document.createElement('span');
+                durationSpan.className = 'duration-span';
+                durationSpan.textContent = '生成耗时: 计算中...';
+
+                const copyBtn = document.createElement('button');
+                copyBtn.className = 'copy-btn';
+                copyBtn.textContent = '复制 SQL';
+                copyBtn.addEventListener('click', () => {
+                    const fullSql = sqlBox.textContent;
+                    navigator.clipboard.writeText(fullSql).then(() => {
+                        copyBtn.textContent = '已复制!';
+                        copyBtn.classList.add('copied');
+                        setTimeout(() => {
+                            copyBtn.textContent = '复制 SQL';
+                            copyBtn.classList.remove('copied');
+                        }, 2000);
+                    }).catch(() => {
+                        // 降级方案
+                        const textarea = document.createElement('textarea');
+                        textarea.value = fullSql;
+                        document.body.appendChild(textarea);
+                        textarea.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(textarea);
+                        copyBtn.textContent = '已复制!';
+                        copyBtn.classList.add('copied');
+                        setTimeout(() => {
+                            copyBtn.textContent = '复制 SQL';
+                            copyBtn.classList.remove('copied');
+                        }, 2000);
+                    });
+                });
+
+                sqlToolbar.appendChild(durationSpan);
+                sqlToolbar.appendChild(copyBtn);
+                sqlBlock.appendChild(sqlToolbar);
+
+                // 结果区域
+                const resultContainer = document.createElement('div');
+                resultContainer.className = 'result-container';
+                card.appendChild(resultContainer);
+
+                // 状态行 (查询耗时等)
+                const statusRow = document.createElement('div');
+                statusRow.className = 'status-row';
+                card.appendChild(statusRow);
+
+                // 插入到最上方
+                chatArea.insertBefore(card, chatArea.firstChild);
+
+                // 返回引用，便于流式更新
+                return {
+                    card,
+                    sqlBox: sqlBlock.querySelector('.sql-box'),
+                    sqlToolbar,
+                    durationSpan,
+                    resultContainer,
+                    statusRow,
+                };
+            }
+
+            // ---------- 渲染结果 (含空结果友好提示) ----------
+            function renderResult(container, data) {
+                // 兼容不同返回格式
+                const columns = data.columns || [];
+                const rows = data.rows || data.data || data.result || [];
+                // 如果后端返回 row_count，优先用，否则用 rows.length
+                const rowCount = data.row_count !== undefined ? data.row_count : (Array.isArray(rows) ? rows.length : 0);
+
+                // 空结果友好提示
+                if (!rows || !Array.isArray(rows) || rows.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-result">
+                            <span class="icon">🔍</span>
+                            <div>查询成功，但未找到匹配的数据</div>
+                        </div>
+                    `;
+                    return;
                 }
-            }
 
-            // 更新状态文本
-            function setStatus(text, isError = false) {
-                statusIndicator.textContent = text || '';
-                statusIndicator.style.color = isError ? '#e34f4f' : '#6f8aa8';
-            }
-
-            // 清除状态
-            function clearStatus() {
-                setStatus('');
-            }
-
-            // ---------- 渲染函数 (与后端事件对应) ----------
-
-            // 渲染 SQL 片段 (逐字追加)
-            function appendSqlChunk(chunk) {
-                if (!currentSqlBox) return;
-                fullSql += chunk;
-                currentSqlBox.textContent = fullSql;
-                scrollToBottom();
-            }
-
-            // 设置完整 SQL (sql_done 事件)
-            function setFullSql(sql) {
-                if (!currentSqlBox) return;
-                fullSql = sql;
-                currentSqlBox.textContent = fullSql;
-                scrollToBottom();
-            }
-
-            // 渲染结果表格 (result 事件)
-            function renderResult(data) {
-                if (!currentResultContainer) return;
-
-                // 清除原有内容 (可能有错误占位)
-                currentResultContainer.innerHTML = '';
-
-                // 期望 data 格式: { columns: ['col1','col2'], rows: [['a','b'], ['c','d']] }
-                // 兼容部分后端可能返回 { columns: [...], data: [...] } 或直接数组等
-                let columns = data.columns;
-                let rows = data.rows || data.data || data.result;
-
-                // 如果 columns 不存在，尝试从第一行推断 (但建议后端提供 columns)
-                if (!columns && rows && rows.length > 0) {
-                    // 极简推断: 如果 rows 是对象数组则取键
-                    if (Array.isArray(rows) && rows.length > 0 && typeof rows[0] === 'object' && !Array.isArray(rows[0])) {
-                        columns = Object.keys(rows[0]);
-                        rows = rows.map(obj => columns.map(col => obj[col]));
-                    } else {
-                        // 无法推断，显示原始数据
-                        currentResultContainer.innerHTML = `<div class="error-box">无法解析结果格式</div>`;
-                        return;
+                // 正常表格渲染
+                if (!columns || columns.length === 0) {
+                    // 尝试从第一行对象推断列名
+                    if (typeof rows[0] === 'object' && rows[0] !== null && !Array.isArray(rows[0])) {
+                        const keys = Object.keys(rows[0]);
+                        columns.push(...keys);
+                        // 转换行为数组
+                        for (let i = 0; i < rows.length; i++) {
+                            if (typeof rows[i] === 'object' && !Array.isArray(rows[i])) {
+                                rows[i] = keys.map(k => rows[i][k]);
+                            }
+                        }
                     }
                 }
 
-                if (!columns || !rows || !Array.isArray(rows)) {
-                    currentResultContainer.innerHTML = `<div class="error-box">结果格式异常: 缺少 columns 或 rows</div>`;
+                if (!columns || columns.length === 0) {
+                    container.innerHTML = `<div class="error-box">结果格式异常: 缺少列信息</div>`;
                     return;
                 }
 
                 // 构建表格
                 const wrapperDiv = document.createElement('div');
                 wrapperDiv.className = 'result-container';
-
                 const title = document.createElement('h4');
                 title.textContent = '📊 查询结果';
                 wrapperDiv.appendChild(title);
 
                 const tableWrapper = document.createElement('div');
                 tableWrapper.className = 'table-wrapper';
-
                 const table = document.createElement('table');
+
                 // 表头
                 const thead = document.createElement('thead');
                 const headerRow = document.createElement('tr');
@@ -511,7 +604,6 @@
                 const tbody = document.createElement('tbody');
                 rows.forEach(row => {
                     const tr = document.createElement('tr');
-                    // 如果 row 是对象则按列取值, 否则直接按数组
                     if (Array.isArray(row)) {
                         row.forEach(cell => {
                             const td = document.createElement('td');
@@ -525,7 +617,6 @@
                             tr.appendChild(td);
                         });
                     } else {
-                        // 简单值
                         const td = document.createElement('td');
                         td.textContent = row;
                         tr.appendChild(td);
@@ -536,107 +627,22 @@
                 tableWrapper.appendChild(table);
                 wrapperDiv.appendChild(tableWrapper);
 
-                currentResultContainer.appendChild(wrapperDiv);
+                container.innerHTML = '';
+                container.appendChild(wrapperDiv);
+
+                // 滚动到底部
                 scrollToBottom();
             }
 
-            // 渲染错误 (error 事件)
-            function renderError(data) {
-                if (!currentResultContainer) return;
-
-                // 清除已有内容，显示错误
-                currentResultContainer.innerHTML = '';
+            // 渲染错误
+            function renderError(container, data) {
+                container.innerHTML = '';
                 const errorDiv = document.createElement('div');
                 errorDiv.className = 'error-box';
                 const msg = data.message || data.error || JSON.stringify(data);
                 errorDiv.textContent = `❌ 错误: ${msg}`;
-                currentResultContainer.appendChild(errorDiv);
+                container.appendChild(errorDiv);
                 scrollToBottom();
-            }
-
-            // ---------- 创建 AI 消息气泡骨架 (等待流式数据) ----------
-            function createBotMessageSkeleton(question) {
-                // 用户消息
-                const userMsgDiv = document.createElement('div');
-                userMsgDiv.className = 'message user';
-                userMsgDiv.innerHTML = `
-                    <div class="avatar user">👤</div>
-                    <div class="bubble">${escapeHtml(question)}</div>
-                `;
-                messagesContainer.appendChild(userMsgDiv);
-
-                // AI 消息容器
-                const botMsgDiv = document.createElement('div');
-                botMsgDiv.className = 'message bot';
-                const avatar = document.createElement('div');
-                avatar.className = 'avatar bot';
-                avatar.textContent = '🤖';
-
-                const bubble = document.createElement('div');
-                bubble.className = 'bubble';
-
-                // 顶部文字 (正在思考)
-                const thinkingDiv = document.createElement('div');
-                thinkingDiv.textContent = '正在生成 SQL...';
-                thinkingDiv.style.color = '#6f8aa8';
-                thinkingDiv.style.fontSize = '0.85rem';
-                thinkingDiv.style.marginBottom = '8px';
-                bubble.appendChild(thinkingDiv);
-
-                // SQL 展示区
-                const sqlBlock = document.createElement('div');
-                sqlBlock.className = 'sql-block';
-                sqlBlock.innerHTML = `
-                    <div class="sql-label"><span>SQL</span></div>
-                    <pre class="sql-box" id="currentSqlBox"></pre>
-                `;
-                bubble.appendChild(sqlBlock);
-
-                // 结果容器
-                const resultContainer = document.createElement('div');
-                resultContainer.className = 'result-container';
-                resultContainer.style.marginTop = '4px';
-                bubble.appendChild(resultContainer);
-
-                botMsgDiv.appendChild(avatar);
-                botMsgDiv.appendChild(bubble);
-                messagesContainer.appendChild(botMsgDiv);
-
-                // 滚动到底部
-                scrollToBottom();
-
-                // 保存引用 (关键)
-                currentBubble = bubble;
-                // sqlBox 是 pre 元素
-                currentSqlBox = sqlBlock.querySelector('.sql-box');
-                currentResultContainer = resultContainer;
-
-                // 初始化 SQL 为空
-                fullSql = '';
-                if (currentSqlBox) currentSqlBox.textContent = '';
-
-                // 移除思考提示 (后续如果有 chunk 会自己显示)
-                // 但保留一会儿，等到第一个 sql_chunk 或 sql_done 时替换
-                // 这里用 thinkingDiv 作为标记，便于后续清除
-                // 我们可以把它存在 bubble 的自定义属性上
-                bubble._thinkingDiv = thinkingDiv;
-
-                return { botMsgDiv, bubble, sqlBlock, thinkingDiv, resultContainer };
-            }
-
-            // 转义 HTML (防止 XSS)
-            function escapeHtml(text) {
-                const div = document.createElement('div');
-                div.textContent = text;
-                return div.innerHTML;
-            }
-
-            // 移除思考提示
-            function removeThinking() {
-                if (currentBubble && currentBubble._thinkingDiv) {
-                    currentBubble._thinkingDiv.remove();
-                    currentBubble._thinkingDiv = null;
-                }
             }
 
             // ---------- 核心: 发送请求并处理流 ----------
@@ -644,22 +650,18 @@
                 if (isStreaming) return;
                 if (!question.trim()) return;
 
-                // 重置状态
                 isStreaming = true;
                 setInputEnabled(false);
-                setStatus('正在请求...');
+                setGlobalStatus('正在请求...');
                 questionInput.value = '';
-                currentQuestion = question;
 
-                // 创建界面骨架 (用户消息 + AI 消息)
-                const { bubble } = createBotMessageSkeleton(question);
+                const startTime = Date.now(); // 记录请求开始时刻
 
-                // 清除之前可能存在的旧引用 (但已保存在 current* 中)
-                // 注意: 这里 currentBubble 等已在 createBotMessageSkeleton 中更新
+                // 创建对话卡片
+                const { card, sqlBox, sqlToolbar, durationSpan, resultContainer, statusRow } = createCard(question);
 
-                // 获取 sqlBox 的 DOM (pre元素)
-                // 并确保 fullSql 重置
-                fullSql = '';
+                let fullSql = '';
+                let sqlEndTime = null;
 
                 try {
                     const response = await fetch('/api/v1/query/stream', {
@@ -680,7 +682,7 @@
                     const decoder = new TextDecoder();
                     let buffer = '';
 
-                    setStatus('接收流数据...');
+                    setGlobalStatus('接收流数据...');
 
                     while (true) {
                         const { done, value } = await reader.read();
@@ -690,7 +692,7 @@
 
                         // 按 \n\n 分割 SSE 事件
                         const parts = buffer.split('\n\n');
-                        buffer = parts.pop(); // 最后可能不完整
+                        buffer = parts.pop();
 
                         for (const part of parts) {
                             if (!part.trim()) continue;
@@ -712,32 +714,36 @@
                                 }
                             }
 
-                            // 处理事件
                             switch (eventType) {
                                 case 'sql_chunk':
-                                    // 首次收到 chunk 时移除思考提示
-                                    removeThinking();
-                                    if (eventData.content) {
-                                        appendSqlChunk(eventData.content);
-                                    }
+                                    // 过滤空 chunk
+                                    if (!eventData.content) break;
+                                    fullSql += eventData.content;
+                                    sqlBox.textContent = fullSql;
+                                    scrollToBottom();
                                     break;
 
                                 case 'sql_done':
-                                    removeThinking();
+                                    // 显示完整 SQL
                                     if (eventData.sql) {
-                                        setFullSql(eventData.sql);
+                                        fullSql = eventData.sql;
+                                        sqlBox.textContent = fullSql;
                                     }
+                                    // 记录 SQL 生成结束时间
+                                    sqlEndTime = Date.now();
+                                    // 显示工具栏
+                                    sqlToolbar.style.display = 'flex';
+                                    // 更新生成耗时
+                                    durationSpan.textContent = `生成耗时 ${formatTime(sqlEndTime - startTime)}`;
+                                    scrollToBottom();
                                     break;
 
                                 case 'result':
-                                    // 如果还在显示思考，移除
-                                    removeThinking();
-                                    renderResult(eventData);
+                                    renderResult(resultContainer, eventData);
                                     break;
 
                                 case 'error':
-                                    removeThinking();
-                                    renderError(eventData);
+                                    renderError(resultContainer, eventData);
                                     break;
 
                                 default:
@@ -746,43 +752,33 @@
                         }
                     }
 
-                    // 流结束，处理可能残留的 buffer (通常为空)
                     if (buffer.trim()) {
                         console.warn('残留 buffer:', buffer);
                     }
 
-                    // 确保移除思考提示（如果还没有）
-                    removeThinking();
+                    // 全部完成后的总耗时
+                    const totalTime = Date.now() - startTime;
+                    statusRow.textContent = `✅ 查询完成，总耗时 ${formatTime(totalTime)}`;
 
-                    // 如果最终没有任何 SQL 且没有错误，可以在结果区提示
-                    if (!fullSql && currentResultContainer && currentResultContainer.children.length === 0) {
-                        currentResultContainer.innerHTML = `<div style="color:#6f8aa8; font-size:0.9rem; padding:8px 0;">未收到 SQL 数据</div>`;
+                    // 如果最终没有 SQL 内容且没有错误，给出提示
+                    if (!fullSql && resultContainer.children.length === 0) {
+                        resultContainer.innerHTML = `<div style="color:#6f8aa8; font-size:0.9rem; padding:8px 0;">未收到 SQL 数据</div>`;
                     }
 
-                    setStatus('✅ 流结束');
+                    setGlobalStatus('✅ 流结束');
                     setTimeout(() => {
-                        if (!isStreaming) clearStatus();
+                        if (!isStreaming) setGlobalStatus('');
                     }, 1500);
 
                 } catch (error) {
                     console.error('请求失败:', error);
-                    removeThinking();
-                    if (currentResultContainer) {
-                        currentResultContainer.innerHTML = `<div class="error-box">❌ 请求失败: ${escapeHtml(error.message)}</div>`;
-                    }
-                    setStatus(`请求失败: ${error.message}`, true);
+                    renderError(resultContainer, { message: error.message });
+                    statusRow.textContent = `❌ 请求失败`;
+                    setGlobalStatus(`请求失败: ${error.message}`, true);
                 } finally {
                     isStreaming = false;
                     setInputEnabled(true);
-                    // 清空 current 引用 (但 DOM 已保留在消息中)
-                    // 避免后续误用
-                    currentBubble = null;
-                    currentSqlBox = null;
-                    currentResultContainer = null;
-                    fullSql = '';
-                    // 但输入框启用
                     questionInput.focus();
-                    // 状态保留一会儿
                 }
             }
 
@@ -800,23 +796,14 @@
                 }
             });
 
-            // 输入框内容变化时控制按钮状态 (但流式时按钮禁用)
             questionInput.addEventListener('input', () => {
                 if (!isStreaming) {
                     sendBtn.disabled = questionInput.value.trim().length === 0;
                 }
             });
 
-            // 初始化按钮状态 (空)
             sendBtn.disabled = true;
-
-            // 页面加载后聚焦输入框
-            window.addEventListener('load', () => {
-                questionInput.focus();
-            });
-
-            // 保留一个全局的 escapeHtml 在外部使用
-            window.escapeHtml = escapeHtml;
+            window.addEventListener('load', () => questionInput.focus());
         })();
     </script>
 

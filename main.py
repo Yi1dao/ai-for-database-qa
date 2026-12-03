@@ -7,6 +7,7 @@ llm_client → database → result_formatter 完整链路，
 """
 import re
 import sys
+from decimal import Decimal
 
 from config import LLM_CONFIG
 from indicator_knowledge import IndicatorKnowledge
@@ -19,6 +20,11 @@ import json
 from typing import Generator
 
 
+def _json_serializer(obj):
+    """JSON 序列化补充：处理 Decimal 等非标准类型"""
+    if isinstance(obj, Decimal):
+        return float(obj)
+    raise TypeError(f"Object of type {type(obj)} is not JSON serializable")
 
 class ChatBISystem:
     """ChatBI 系统主类"""
@@ -127,9 +133,17 @@ class ChatBISystem:
                 },
             }
 
+
+
+
+
     def _sse_event(self,event_type: str, data: dict) -> str:
         """构造 SSE 格式的事件字符串"""
-        return f"event: {event_type}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
+        return (
+            f"event: {event_type}\n"
+            f"data: {json.dumps(data, ensure_ascii=False, default=_json_serializer)}\n\n"
+        )
+
 
     def run_stream(
             self,
