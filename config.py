@@ -16,7 +16,10 @@ DB_CONFIG = {
 
 LLM_CONFIG = {
     "api_key": os.getenv("API_KEY"),
+    "embedding_api_key": os.getenv("EMBEDDING_API_KEY"),
     "base_url": os.getenv("BASE_URL"),
+    "embedding_url": os.getenv("EMBEDDING_URL"),
+    "embedding_model": os.getenv("EMBEDDING_MODEL"),
     "model": os.getenv("LLM_MODEL"),
     "temperature": 0.1,
     "max_tokens": int(os.getenv("LLM_MAX_TOKENS", 1000))
