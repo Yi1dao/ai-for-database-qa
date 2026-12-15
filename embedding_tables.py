@@ -5,35 +5,9 @@ from config import LLM_CONFIG
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
 
+from embedding_tools import get_vectorstore, get_chroma_persist_dir
 
-# ==================== ChromaDB 持久化目录 ====================
-CHROMA_PERSIST_DIR = os.path.join(os.path.dirname(__file__), "chroma_db", "tables")
-
-
-def get_vectorstore() -> Chroma:
-    embeddings = OpenAIEmbeddings(
-        model=LLM_CONFIG["embedding_model"],
-        base_url=LLM_CONFIG["embedding_url"],
-        api_key=LLM_CONFIG["embedding_api_key"],
-        check_embedding_ctx_length=False,  # 关键：不把文本转成 token id
-        model_kwargs={"encoding_format": "float"},  # 新增：强制 float 编码
-    )
-    return Chroma(
-        collection_name="table_descriptions",
-        embedding_function=embeddings,
-        persist_directory=CHROMA_PERSIST_DIR,
-        collection_metadata={"hnsw:space": "cosine"},  # 使用 cosine 距离
-        relevance_score_fn=_cosine_relevance_score_fn,  # 转换为余弦相似度
-    )
-
-def _cosine_relevance_score_fn(distance: float) -> float:
-    """
-    将 ChromaDB 的 cosine 距离转换为余弦相似度。
-
-    ChromaDB 在 hnsw:space=cosine 模式下，distance = 1 - cosine_similarity。
-    因此 cosine_similarity = 1 - distance，值域 [-1, 1]，
-    """
-    return 1 - distance
+CHROMA_NAME = "tables"
 
 TABLE_METADATA = {
     "dim_customers": {
@@ -130,7 +104,8 @@ def build_index(force_rebuild: bool = False) -> Chroma:
     Returns:
         Chroma 向量存储实例
     """
-    vectorstore = get_vectorstore()
+    chroma_persist_dir = get_chroma_persist_dir(CHROMA_NAME)
+    vectorstore = get_vectorstore(chroma_persist_dir)
 
     # 检查是否已有数据
     existing = vectorstore._collection.count()
@@ -162,7 +137,7 @@ def build_index(force_rebuild: bool = False) -> Chroma:
     # 写入向量数据库
     vectorstore.add_documents(documents, ids=list(TABLE_METADATA.keys()))
     print(f"索引构建完成：{len(documents)} 张表已写入 ChromaDB")
-    print(f"持久化路径：{CHROMA_PERSIST_DIR}")
+    print(f"持久化路径：{chroma_persist_dir}")
     return vectorstore
 
 
@@ -185,7 +160,8 @@ def retrieve_tables(
     Returns:
         [{"table_name": str, "score": float, "description": str, "domain": str, "key_fields": str}]
     """
-    vectorstore = get_vectorstore()
+    chroma_persist_dir = get_chroma_persist_dir(CHROMA_NAME)
+    vectorstore = get_vectorstore(chroma_persist_dir)
 
     # 构建过滤条件
     search_kwargs = {"k": top_k}
