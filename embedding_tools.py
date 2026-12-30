@@ -28,10 +28,10 @@ def get_vectorstore(chroma_persist_dir:str) -> Chroma:
     )
 
 def _cosine_relevance_score_fn(distance: float) -> float:
-    """
-    将 ChromaDB 的 cosine 距离转换为余弦相似度。
 
-    ChromaDB 在 hnsw:space=cosine 模式下，distance = 1 - cosine_similarity。
-    因此 cosine_similarity = 1 - distance，值域 [-1, 1]，
+    """余弦距离 → [0,1] 相似度得分。
+
+    Chroma 的 cosine 距离范围是 [0, 2]，直接 1-distance 会产生负数，
+    因此除以 2 归一化，保证分数落在 [0, 1] 区间。
     """
-    return 1 - distance
+    return 1.0 - distance / 2.0
