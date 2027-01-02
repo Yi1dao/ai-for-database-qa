@@ -43,6 +43,8 @@ class ChatBISystem:
         use_rules: bool = True,
         use_guards: bool = True,
         use_indicator_knowledge: bool = True,
+        use_schema_linking: bool = True,
+        use_indicator_rag: bool  = False,
     ) -> dict:
         """
         运行完整链路
@@ -53,6 +55,8 @@ class ChatBISystem:
             use_rules: 是否启用业务规则
             use_guards: 是否启用错误防护
             use_indicator_knowledge: 是否启用指标知识注入
+            use_schema_linking: 是否启用 Schema Linking
+            use_indicator_rag: 是否启用指标知识 RAG
 
         Returns:
             包含 SQL、结果或错误信息的字典
@@ -66,11 +70,11 @@ class ChatBISystem:
                 "error_type": "validation",
             }
 
-        detected_indicators = []
-        indicator_block = ""
-        if use_indicator_knowledge:
-            detected_indicators = self.indicator_knowledge.detect_indicators(user_question)
-            indicator_block = self.indicator_knowledge.build_knowledge_block(user_question)
+        detected_indicators, indicator_block = self.resolve_indicator_context(
+            user_question=user_question,
+            use_indicator_knowledge=use_indicator_knowledge,
+            use_indicator_rag=use_indicator_rag,
+        )
 
         # 2. 构造 Prompt
         prompt = build_prompt(
@@ -79,6 +83,7 @@ class ChatBISystem:
             use_rules=use_rules,
             use_guards=use_guards,
             indicator_knowledge=indicator_block,
+            use_schema_linking=use_schema_linking
         )
 
         # 3. 生成 SQL
@@ -134,9 +139,36 @@ class ChatBISystem:
                 },
             }
 
+    def resolve_indicator_context(
+            self,
+            user_question: str,
+            use_indicator_knowledge: bool,
+            use_indicator_rag: bool,
+    ) -> tuple[list[str], str]:
+        detected_indicators = []
+        indicator_block = ""
 
+        if use_indicator_rag:
+            try:
+                from embedding_indicator import retrieve_indicator_context
 
+                context = retrieve_indicator_context(user_question)
+                detected_indicators = context["detected_indicators"]
+                indicator_block = context["indicator_block"]
+            except Exception:
+                detected_indicators = []
+                indicator_block = ""
 
+        if use_indicator_knowledge and not indicator_block:
+            context = self.indicator_knowledge.get_indicator_context(user_question)
+            detected_indicators = context["detected_indicators"]
+            indicator_block = context["indicator_block"]
+        elif use_indicator_knowledge:
+            context = self.indicator_knowledge.get_indicator_context(user_question)
+            detected_indicators = context["detected_indicators"]
+            indicator_block = context["indicator_block"]
+
+        return detected_indicators, indicator_block
 
     def _sse_event(self,event_type: str, data: dict) -> str:
         """构造 SSE 格式的事件字符串"""
@@ -153,7 +185,7 @@ class ChatBISystem:
             use_rules: bool = True,
             use_guards: bool = True,
             use_indicator_knowledge: bool = True,
-            use_schema_linking: bool = False, # Schema Linking
+            use_schema_linking: bool = True, # Schema Linking
             use_indicator_rag: bool = False,  # 指标 RAG
     ) -> Generator[str, None, None]:
 
@@ -167,18 +199,13 @@ class ChatBISystem:
             })
             return
 
-        detected_indicators, indicator_block = self._resolve_indicator_context(
+        detected_indicators, indicator_block = self.resolve_indicator_context(
             user_question=user_question,
             use_indicator_knowledge=use_indicator_knowledge,
             use_indicator_rag=use_indicator_rag,
         )
 
         # 2. 构造 Prompt（同 run 方法）
-        detected_indicators = []
-        indicator_block = ""
-        if use_indicator_knowledge:
-            detected_indicators = self.indicator_knowledge.detect_indicators(user_question)
-            indicator_block = self.indicator_knowledge.build_knowledge_block(user_question)
 
         prompt = build_prompt(
             user_question,
@@ -231,7 +258,7 @@ def main():
     # 命令行模式：直接传入问题
     if len(sys.argv) > 1:
         question = " ".join(sys.argv[1:])
-        result = system.run(question)
+        result = system.run_stream(question)
         _print_result(question, result)
         return
 
@@ -260,36 +287,7 @@ def _print_result(question: str, result: dict):
         print(f"\n{result['formatted']}")
     else:
         print(f"\n 错误：{result['error']}")
-def _resolve_indicator_context(
-    self,
-    user_question: str,
-    use_indicator_knowledge: bool,
-    use_indicator_rag: bool,
-) -> tuple[list[str], str]:
-    detected_indicators = []
-    indicator_block = ""
 
-    if use_indicator_rag:
-        try:
-            from embedding_indicator import retrieve_indicator_context
-
-            context = retrieve_indicator_context(user_question)
-            detected_indicators = context["detected_indicators"]
-            indicator_block = context["indicator_block"]
-        except Exception:
-            detected_indicators = []
-            indicator_block = ""
-
-    if use_indicator_knowledge and not indicator_block:
-        context = self.indicator_knowledge.get_indicator_context(user_question)
-        detected_indicators = context["detected_indicators"]
-        indicator_block = context["indicator_block"]
-    elif use_indicator_knowledge:
-        context = self.indicator_knowledge.get_indicator_context(user_question)
-        detected_indicators = context["detected_indicators"]
-        indicator_block = context["indicator_block"]
-
-    return detected_indicators, indicator_block
 
 if __name__ == "__main__":
     main()
