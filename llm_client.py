@@ -28,7 +28,7 @@ class LLMClient:
         self.temperature = LLM_CONFIG["temperature"]
         self.max_tokens = LLM_CONFIG["max_tokens"]
 
-    def generate_sql(self, prompt: ChatPromptTemplate, user_question: str) -> str:
+    def generate_sql(self, prompt: ChatPromptTemplate) -> str:
         """
         调用 LLM 生成 SQL
 
@@ -40,13 +40,13 @@ class LLMClient:
             提取后的纯 SQL 字符串
         """
         chain = prompt | self.client | StrOutputParser()
-        result = chain.invoke(input={"user_question": user_question})
+        result = chain.invoke(input={})
 
         # 提取 SQL：去除 markdown 代码块标记
         sql = re.sub(r"```sql|```", "", result).strip()
         return sql
 
-    def generate_sql_stream(self, prompt: ChatPromptTemplate, user_question: str) -> Generator[str, None, None]:
+    def generate_sql_stream(self, prompt: ChatPromptTemplate) -> Generator[str, None, None]:
         """
         调用 LLM 流式生成 SQL（逐 chunk 产出）
          Args:
@@ -60,7 +60,7 @@ class LLMClient:
             streaming=True
         )
         chain = prompt | self.client | StrOutputParser()
-        stream = chain.stream(input={"user_question": user_question})
+        stream = chain.stream(input={})
 
         for chunk in stream:
             if chunk  is not None:
@@ -68,6 +68,7 @@ class LLMClient:
 
 
 if __name__ == "__main__":
-    prompt = prompt_builder.build_prompt(use_rules=True, use_guards=True)
-    result = LLMClient().generate_sql(prompt, "欧洲市场最近三个月的销售数量是多少")
+    user_question = "欧洲市场最近三个月的销售数量是多少"
+    prompt = prompt_builder.build_prompt(user_question, use_rules=True, use_guards=True)
+    result = LLMClient().generate_sql(prompt)
     print(result)

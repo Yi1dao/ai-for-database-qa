@@ -303,10 +303,10 @@ if __name__ == "__main__":
 
     llm = LLMClient()
 
-    def generate_sql(question: str) -> str:
-        prompt = build_prompt(use_rules=True, use_guards=True)
+    def generate_sql(user_question: str) -> str:
+        prompt = build_prompt(user_question, use_rules=True, use_guards=True)
 
-        return llm.generate_sql(prompt,question)
+        return llm.generate_sql(prompt)
 
     path = sys.argv[1] if len(sys.argv) > 1 else "test_cases.json"
     run_evaluation(generate_sql, path)

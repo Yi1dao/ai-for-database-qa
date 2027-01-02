@@ -74,6 +74,7 @@ class ChatBISystem:
 
         # 2. 构造 Prompt
         prompt = build_prompt(
+            user_question,
             use_few_shot=use_few_shot,
             use_rules=use_rules,
             use_guards=use_guards,
@@ -82,7 +83,7 @@ class ChatBISystem:
 
         # 3. 生成 SQL
         try:
-            sql = self.llm.generate_sql(prompt,user_question)
+            sql = self.llm.generate_sql(prompt)
         except Exception as e:
             return {
                 "success": False,
@@ -151,7 +152,12 @@ class ChatBISystem:
             use_few_shot: bool = True,
             use_rules: bool = True,
             use_guards: bool = True,
-            use_indicator_knowledge: bool = True,) -> Generator[str, None, None]:
+            use_indicator_knowledge: bool = True,
+            use_schema_linking: bool = False, # Schema Linking
+            use_indicator_rag: bool = False,  # 指标 RAG
+    ) -> Generator[str, None, None]:
+
+
         # 1. 解析问题
         parsed = self.parser.parse(user_question)
         if not self.parser.validate(parsed):
@@ -161,6 +167,12 @@ class ChatBISystem:
             })
             return
 
+        detected_indicators, indicator_block = self._resolve_indicator_context(
+            user_question=user_question,
+            use_indicator_knowledge=use_indicator_knowledge,
+            use_indicator_rag=use_indicator_rag,
+        )
+
         # 2. 构造 Prompt（同 run 方法）
         detected_indicators = []
         indicator_block = ""
@@ -169,16 +181,18 @@ class ChatBISystem:
             indicator_block = self.indicator_knowledge.build_knowledge_block(user_question)
 
         prompt = build_prompt(
+            user_question,
             use_few_shot=use_few_shot,
             use_rules=use_rules,
             use_guards=use_guards,
             indicator_knowledge=indicator_block,
+            use_schema_linking=use_schema_linking,
         )
 
         # 3. 流式生成 SQL —— 逐 chunk 推送
         sql_parts = []
         try:
-            for chunk_text in self.llm.generate_sql_stream(prompt,user_question):
+            for chunk_text in self.llm.generate_sql_stream(prompt):
                 sql_parts.append(chunk_text)
                 yield self._sse_event("sql_chunk", {"content": chunk_text})
         except Exception as e:
@@ -246,7 +260,36 @@ def _print_result(question: str, result: dict):
         print(f"\n{result['formatted']}")
     else:
         print(f"\n 错误：{result['error']}")
+def _resolve_indicator_context(
+    self,
+    user_question: str,
+    use_indicator_knowledge: bool,
+    use_indicator_rag: bool,
+) -> tuple[list[str], str]:
+    detected_indicators = []
+    indicator_block = ""
 
+    if use_indicator_rag:
+        try:
+            from embedding_indicator import retrieve_indicator_context
+
+            context = retrieve_indicator_context(user_question)
+            detected_indicators = context["detected_indicators"]
+            indicator_block = context["indicator_block"]
+        except Exception:
+            detected_indicators = []
+            indicator_block = ""
+
+    if use_indicator_knowledge and not indicator_block:
+        context = self.indicator_knowledge.get_indicator_context(user_question)
+        detected_indicators = context["detected_indicators"]
+        indicator_block = context["indicator_block"]
+    elif use_indicator_knowledge:
+        context = self.indicator_knowledge.get_indicator_context(user_question)
+        detected_indicators = context["detected_indicators"]
+        indicator_block = context["indicator_block"]
+
+    return detected_indicators, indicator_block
 
 if __name__ == "__main__":
     main()

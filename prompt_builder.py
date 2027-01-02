@@ -110,10 +110,12 @@ _indicator_knowledge = IndicatorKnowledge()
 
 # ==================== Prompt 构造函数 ====================
 def build_prompt(
+    user_question: str,
     use_few_shot: bool = True,
     use_rules: bool = False,
     use_guards: bool = False,
-    indicator_knowledge: str = ""
+    indicator_knowledge: str = "",
+    use_schema_linking: bool = False,
 ) -> ChatPromptTemplate:
     """
     构造发送给 LLM 的 Prompt
@@ -135,10 +137,21 @@ def build_prompt(
             "请严格遵守给定的业务规则，避免常见错误。"           
             """
 
-    system_msg += f"""
-【数据库 Schema】
-{SCHEMA}
-"""
+    schema_text = SCHEMA
+    if use_schema_linking:
+        try:
+            from schema_linker import build_dynamic_prompt_schema
+            dynamic_schema = build_dynamic_prompt_schema(user_question)
+            if dynamic_schema:
+                schema_text = dynamic_schema
+        except Exception:
+            pass  # 回退到全量 SCHEMA
+        system_msg += f"""【数据库Schema】
+    {schema_text}
+    """
+
+
+
     if use_rules:
         system_msg += f"""
 {RULES}
@@ -180,7 +193,7 @@ def build_prompt(
 
     prompt = ChatPromptTemplate.from_messages([
         ("system", system_msg),
-        ("human", "{user_question}"),
+        ("human", user_question),
     ])
 
 
